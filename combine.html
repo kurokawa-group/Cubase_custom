@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cubase 16 自動プリロール録音＆自動ナッジ設定ガイド</title>
+<title>Cubase 16 自動プリロール録音＆ホイールナッジ設定ガイド</title>
 <style>
 :root{--bg:#181a1f;--surface:#22262e;--border:#333945;--text:#f0f2f5;--muted:#b0b8c5;--accent:#4dabf7;--hover:#339af0;--code:#121417;--warn:#fcc419}
 *{box-sizing:border-box}
@@ -51,8 +51,8 @@ button.secondary:hover{background:#444c5c}
 <body>
 <div class="container">
 <div class="back-nav"><a href="index.html">← ガイド一覧（トップ）へ戻る</a></div>
-<h1>Cubase 16 自動プリロール録音＆自動ナッジ設定ガイド</h1>
-<p>Cubase 16 がアクティブなときだけ有効になり、<strong>2小節前からのプリロール自動録音</strong>（通常再生時は完全無音）と、<strong>MIDIノートをクリックした直後だけの自動ホイールナッジ（1msなど任意の単位で調整可能）</strong>を実現します。</p>
+<h1>Cubase 16 自動プリロール録音＆ホイールナッジ設定ガイド</h1>
+<p>Cubase 16 がアクティブなときだけ有効になり、<strong>2小節前からのプリロール自動録音</strong>（通常再生時は完全無音）と、<strong>無変換キーを押しながらのマウスホイール操作によるナッジ（1msなど任意の単位で調整可能）</strong>を実現します。</p>
 
 <div class="card">
 <h2>1. 操作割り当て一覧</h2>
@@ -62,9 +62,9 @@ button.secondary:hover{background:#444c5c}
 <tbody>
 <tr><td>テンキー <code>*</code></td><td>2小節前プリロール＋クリック付き録音開始</td><td><code>-</code> ＋ <code>c</code>（ON）→ <code>^</code>（録音）</td></tr>
 <tr><td><code>Space</code> / テンキー <code>0</code></td><td>録音停止 ＋ プリロール＆クリック自動解除</td><td>停止後 <code>-</code> ＋ <code>c</code>（OFF）</td></tr>
-<tr><td>MIDIノート選択直後に <code>ホイール上</code></td><td>右へナッジ（設定グリッド単位で後ろへ移動）</td><td><code>]</code>（高速メモリ判定ON時）</td></tr>
-<tr><td>MIDIノート選択直後に <code>ホイール下</code></td><td>左へナッジ（設定グリッド単位で前へ移動）</td><td><code>[</code>（高速メモリ判定ON時）</td></tr>
-<tr><td>他所をクリック / <code>Esc</code> / 領域外へ移動</td><td>遅延ゼロ（約0.002秒）で通常のスクロールへ即復帰</td><td>上下境界＆クリック判定で自動OFF</td></tr>
+<tr><td><code>無変換</code> ＋ <code>ホイール上</code></td><td>右へナッジ（設定グリッド単位で後ろへ移動）</td><td><code>]</code></td></tr>
+<tr><td><code>無変換</code> ＋ <code>ホイール下</code></td><td>左へナッジ（設定グリッド単位で前へ移動）</td><td><code>[</code></td></tr>
+<tr><td><code>無変換</code> を離す</td><td>通常のスクロールへ即復帰</td><td>（標準ホイール動作）</td></tr>
 </tbody>
 </table>
 </div>
@@ -86,73 +86,21 @@ button.secondary:hover{background:#444c5c}
 </li>
 </ul>
 </div>
-<div class="card">
-<h2>3. 自動ナッジの判定原理と初期設定（環境別の幅取得手順）</h2>
-<p>MIDIノートを選択すると、キーエディタ左側のピアノ鍵盤エリアのうち、<strong>選択したノートの高さ（Y座標）に対応する鍵盤</strong>がハイライト（ピンク等の色付き、またはグレーノート色）に変化します。</p>
-<ul>
-<li><strong>色付きノート＆グレーノート自動判定</strong>：特定の色コード固定ではなく、<strong>彩度（色味）がある色</strong>および<strong>鍵盤背景（白鍵の明るいグレー・黒鍵の暗いグレー）を除外したノート特有のグレー色</strong>を自動判別するため、トラックカラーや選択状態による明度変化に左右されません。</li>
-<li><strong>メモリ一括転送（BitBlt）による約0.002秒の無遅延判定</strong>：クリックしたY座標（<code>my</code>）の前後（<strong>上下 <code>±150px</code></strong>＝2〜3鍵盤分以上の余裕）をWindows APIでメモリ上に一括コピーして1px単位で高速スキャンします。ノートの際をクリックした際の取りこぼしを防ぎつつ、選択解除（空白クリック）時も遅延ゼロで即座に通常スクロールへ戻ります。</li>
-<li><strong>ピアノロール上下境界の自動検出（領域外への移動で即復帰）</strong>：ノートを選択した瞬間に、ピアノロール鍵盤の<strong>上端（<code>EditorTopY</code>）と下端（<code>EditorBottomY</code>）のY座標</strong>を自動取得します。エディタウィンドウ内であれば端から端までどこでもナッジが効き、上のタイムライン・下側の別ペイン・別ウィンドウへカーソルを移動させた瞬間に、クリックしなくても自動で通常のスクロールへ切り替わります。</li>
-</ul>
-
-<h3>【初回セットアップ】ご自身の環境での「鍵盤判定エリア（X座標）」取得と貼り付け方法</h3>
-<div class="step-box">
-<ol>
-<li>まず下のスクリプト（<code>custom.ahk</code>）をダウンロードしてダブルクリックし、常駐させます。</li>
-<li>Cubaseのキーエディタで<strong>適当なMIDIノート（黒鍵・白鍵）をクリックして選択状態</strong>にします（左側のピアノ鍵盤の該当音程が光ります）。</li>
-<li><strong>左端（<code>KeyAreaMinX</code>）の取得</strong>：鍵盤が光っている部分の左側（薄いハイライトも含めて <code>【ノート判定】</code> になる範囲）にマウスを乗せて、<strong><code>\</code> キー（ひらがなの「ろ」のキー、または BackSpace左隣の「ー」のキー）</strong>を押します。画面に表示された <code>X座標</code> をメモします。</li>
-<li><strong>右端（<code>KeyAreaMaxX</code>）の取得</strong>：黒鍵のノートを選択した際、鍵盤の右側は白くハイライトされるため、<strong>右端は「黒鍵の左右中央部（確実に色・ノート判定が残る位置）」にマウスを乗せて、同じく <code>\</code> キー（ひらがなの「ろ」／「ー」のキー）</strong>を押します。表示された <code>X座標</code> をメモします。</li>
-<li><code>custom.ahk</code> をメモ帳などで開き、スクリプト上部にある <strong><code>【環境設定エリア】</code></strong> のうち、<strong><code>KeyAreaMinX</code> と <code>KeyAreaMaxX</code> の数字だけを書き換えて</strong>上書き保存し、タスクトレイの緑の「H」アイコンを右クリック ＞「Reload Script」を実行します。</li>
-</ol>
-<pre style="margin-top:12px; border-color:#4dabf7;">; ▼▼ スクリプト上部のこの部分にある 2つの数字（42 と 58）だけを書き換えてください ▼▼
-global KeyAreaMinX := 42        ; 鍵盤判定エリアの左端 X座標（初期値: 42）
-global KeyAreaMaxX := 58        ; 鍵盤判定エリアの右端 X座標（初期値: 58 ※黒鍵中央部）
-; ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲</pre>
-</div>
-</div>
 
 <div class="card">
-<h2>4. AutoHotkey v2 統合スクリプト（上下境界自動検出・無遅延完全版）</h2>
-<p>下のボタンから <code>.ahk</code> ファイルをダウンロードし、ダブルクリックして常駐させてください。</p>
+<h2>3. AutoHotkey v2 統合スクリプト（無変換キー＋ホイールナッジ版）</h2>
+<p>下のボタンから <code>custom.ahk</code> ファイルをダウンロードし、ダブルクリックして常駐させてください。</p>
 <pre id="ahk-code">#Requires AutoHotkey v2.0
 
 SetTitleMatchMode "RegEx"
 #HotIf WinActive("ahk_exe i).*Cubase.*\.exe")
 
 SetKeyDelay 10, 10
-
-; ==============================================================================
-; 【環境設定エリア】ご自身のモニター解像度に合わせて数字を合わせてください
-; ==============================================================================
-global KeyAreaMinX := 42        ; 鍵盤判定エリアの左端 X座標（初期値: 42）
-global KeyAreaMaxX := 58        ; 鍵盤判定エリアの右端 X座標（初期値: 58）
-; ==============================================================================
-
 global IsPreRollOn := false
-global IsNoteSelectedFlag := false
-global SelectedWinID := 0
-global EditorTopY := 0
-global EditorBottomY := 0
 
-; 【座標・色取得ヘルパー】鍵盤の光る部分の上で \ キー（ひらがなの「ろ」／「ー」キー）を押す
-vkDC::
-vkE2:: {
-    CoordMode "Mouse", "Screen"
-    CoordMode "Pixel", "Screen"
-    MouseGetPos(&amp;mx, &amp;my)
-    col := PixelGetColor(mx, my)
-    isNote := IsNoteColor(col) ? "【ノート判定（色付き or グレーノート）】" : "【鍵盤背景（除外）】"
-    A_Clipboard := "X座標: " mx " / 色コード: " col
-    ToolTip "コピー完了！`nX座標: " mx "`n色コード: " col "`n判定: " isNote
-    SetTimer () =&gt; ToolTip(), -5000
-}
-
-; ==============================================================================
 ; 1. 自動プリロール録音（テンキー * で録音 / スペース・0 で停止）
-; ==============================================================================
 NumpadMult:: {
-    global IsPreRollOn, IsNoteSelectedFlag
-    IsNoteSelectedFlag := false
+    global IsPreRollOn
     if (!IsPreRollOn) {
         SendEvent "{vkBD}"
         Sleep 40
@@ -177,202 +125,11 @@ NumpadMult:: {
     }
 }
 
-; ==============================================================================
-; 2. クリック位置基準の自動ナッジ（上下境界自動検出 ＋ 0.002秒高速スキャン）
-; ==============================================================================
-~LButton Up:: {
-    global IsNoteSelectedFlag, IsPreRollOn, SelectedWinID, EditorTopY, EditorBottomY
-    global KeyAreaMinX, KeyAreaMaxX
-    
-    if (IsPreRollOn) {
-        IsNoteSelectedFlag := false
-        return
-    }
+; 2. 無変換キー + マウスホイールでナッジ
+vk1D &amp; WheelUp::SendEvent "{vkDD}"   ; 右へナッジ（]）
+vk1D &amp; WheelDown::SendEvent "{vkDB}" ; 左へナッジ（[）
 
-    Sleep 35 ; CubaseのUI描画完了待ち
-    CoordMode "Mouse", "Screen"
-    MouseGetPos(&amp;mx, &amp;my, &amp;winID)
-    
-    SearchTop := Max(0, my - 150)
-    SearchHeight := 300
-    SearchWidth := Max(1, KeyAreaMaxX - KeyAreaMinX + 1)
-    
-    ; 1. 鍵盤エリア（白鍵が存在し、かつハイライト色があるか）を一括メモリ判定
-    scanRes := FastScanKeyboardArea(KeyAreaMinX, SearchTop, SearchWidth, SearchHeight)
-    FoundNoteColor := scanRes.foundNote
-    HasPianoWhiteKey := scanRes.hasWhiteKey
-    
-    ; 2. ピアノロールが存在する高さであり、かつクリック位置(mx, my)自体にノートがあれば救済
-    if (!FoundNoteColor &amp;&amp; HasPianoWhiteKey &amp;&amp; mx &gt; KeyAreaMaxX + 20) {
-        FoundNoteColor := FastScanSinglePoint(mx, Max(0, my - 2), 1, 5)
-    }
-    
-    if (FoundNoteColor &amp;&amp; HasPianoWhiteKey) {
-        IsNoteSelectedFlag := true
-        SelectedWinID := winID
-        bounds := FindPianoRollBoundsY(KeyAreaMinX + 2, my)
-        EditorTopY := bounds.topY
-        EditorBottomY := bounds.bottomY
-    } else {
-        IsNoteSelectedFlag := false
-        SelectedWinID := 0
-        EditorTopY := 0
-        EditorBottomY := 0
-    }
-}
-
-~Esc:: {
-    global IsNoteSelectedFlag
-    IsNoteSelectedFlag := false
-}
-
-#HotIf WinActive("ahk_exe i).*Cubase.*\.exe") &amp;&amp; IsNoteSelectedFlag &amp;&amp; IsMouseInEditor()
-WheelUp::SendEvent "{vkDD}"   ; 右へナッジ（]）
-WheelDown::SendEvent "{vkDB}" ; 左へナッジ（[）
-#HotIf
-
-; マウスが「同じウィンドウ」かつ「ピアノロールの上端〜下端の間」にあるか判定
-IsMouseInEditor() {
-    global SelectedWinID, EditorTopY, EditorBottomY
-    CoordMode "Mouse", "Screen"
-    MouseGetPos(, &amp;my, &amp;currWinID)
-    return (currWinID == SelectedWinID &amp;&amp; my &gt;= EditorTopY &amp;&amp; my &lt;= EditorBottomY)
-}
-; ==============================================================================
-; 高速スキャン関数群（BitBltメモリ一括転送）
-; ==============================================================================
-FastScanKeyboardArea(x, y, w, h) {
-    hdcScreen := DllCall("GetDC", "Ptr", 0, "Ptr")
-    hdcMem := DllCall("CreateCompatibleDC", "Ptr", hdcScreen, "Ptr")
-    
-    bi := Buffer(40, 0)
-    NumPut("UInt", 40, bi, 0), NumPut("Int", w, bi, 4), NumPut("Int", -h, bi, 8)
-    NumPut("UShort", 1, bi, 12), NumPut("UShort", 32, bi, 14)
-    
-    pBits := 0
-    hbm := DllCall("CreateDIBSection", "Ptr", hdcMem, "Ptr", bi, "UInt", 0, "Ptr*", &amp;pBits, "Ptr", 0, "UInt", 0, "Ptr")
-    obm := DllCall("SelectObject", "Ptr", hdcMem, "Ptr", hbm, "Ptr")
-    DllCall("BitBlt", "Ptr", hdcMem, "Int", 0, "Int", 0, "Int", w, "Int", h, "Ptr", hdcScreen, "Int", x, "Int", y, "UInt", 0x00CC0020)
-    
-    foundNote := false
-    hasWhiteKey := false
-    totalPixels := w * h
-    offset := 0
-    Loop totalPixels {
-        colorInt := NumGet(pBits, offset, "UInt") &amp; 0xFFFFFF
-        if (!foundNote &amp;&amp; IsNoteColor(colorInt)) {
-            foundNote := true
-        }
-        if (!hasWhiteKey) {
-            r := (colorInt &gt;&gt; 16) &amp; 0xFF
-            g := (colorInt &gt;&gt; 8) &amp; 0xFF
-            b := colorInt &amp; 0xFF
-            if ((r + g + b) / 3 &gt;= 135) {
-                hasWhiteKey := true
-            }
-        }
-        if (foundNote &amp;&amp; hasWhiteKey) {
-            break
-        }
-        offset += 4
-    }
-    
-    DllCall("SelectObject", "Ptr", hdcMem, "Ptr", obm)
-    DllCall("DeleteObject", "Ptr", hbm)
-    DllCall("DeleteDC", "Ptr", hdcMem)
-    DllCall("ReleaseDC", "Ptr", 0, "Ptr", hdcScreen)
-    return {foundNote: foundNote, hasWhiteKey: hasWhiteKey}
-}
-
-FastScanSinglePoint(x, y, w, h) {
-    res := FastScanKeyboardArea(x, y, w, h)
-    return res.foundNote
-}
-
-; クリック位置から上下両方向へスキャンし、ピアノロールの上端・下端Y座標を特定
-FindPianoRollBoundsY(x, startY) {
-    screenH := SysGet(79)
-    if (screenH &lt;= 0)
-        screenH := A_ScreenHeight
-    
-    hdcScreen := DllCall("GetDC", "Ptr", 0, "Ptr")
-    hdcMem := DllCall("CreateCompatibleDC", "Ptr", hdcScreen, "Ptr")
-    
-    bi := Buffer(40, 0)
-    NumPut("UInt", 40, bi, 0), NumPut("Int", 1, bi, 4), NumPut("Int", -screenH, bi, 8)
-    NumPut("UShort", 1, bi, 12), NumPut("UShort", 32, bi, 14)
-    
-    pBits := 0
-    hbm := DllCall("CreateDIBSection", "Ptr", hdcMem, "Ptr", bi, "UInt", 0, "Ptr*", &amp;pBits, "Ptr", 0, "UInt", 0, "Ptr")
-    obm := DllCall("SelectObject", "Ptr", hdcMem, "Ptr", hbm, "Ptr")
-    DllCall("BitBlt", "Ptr", hdcMem, "Int", 0, "Int", 0, "Int", 1, "Int", screenH, "Ptr", hdcScreen, "Int", x, "Int", 0, "UInt", 0x00CC0020)
-    
-    ; 1. 上方向へスキャンして上端(topY)を特定
-    darkCount := 0
-    topY := 0
-    y := Min(startY, screenH - 1)
-    while (y &gt;= 0) {
-        colorInt := NumGet(pBits, y * 4, "UInt") &amp; 0xFFFFFF
-        r := (colorInt &gt;&gt; 16) &amp; 0xFF, g := (colorInt &gt;&gt; 8) &amp; 0xFF, b := colorInt &amp; 0xFF
-        if ((r + g + b) / 3 &lt; 135 &amp;&amp; !IsNoteColor(colorInt)) {
-            darkCount++
-            if (darkCount &gt;= 35) {
-                topY := y + 35
-                break
-            }
-        } else {
-            darkCount := 0
-        }
-        y--
-    }
-    
-    ; 2. 下方向へスキャンして下端(bottomY)を特定
-    darkCount := 0
-    bottomY := screenH
-    y := Max(0, startY)
-    while (y &lt; screenH) {
-        colorInt := NumGet(pBits, y * 4, "UInt") &amp; 0xFFFFFF
-        r := (colorInt &gt;&gt; 16) &amp; 0xFF, g := (colorInt &gt;&gt; 8) &amp; 0xFF, b := colorInt &amp; 0xFF
-        if ((r + g + b) / 3 &lt; 135 &amp;&amp; !IsNoteColor(colorInt)) {
-            darkCount++
-            if (darkCount &gt;= 35) {
-                bottomY := y - 35
-                break
-            }
-        } else {
-            darkCount := 0
-        }
-        y++
-    }
-    
-    DllCall("SelectObject", "Ptr", hdcMem, "Ptr", obm)
-    DllCall("DeleteObject", "Ptr", hbm)
-    DllCall("DeleteDC", "Ptr", hdcMem)
-    DllCall("ReleaseDC", "Ptr", 0, "Ptr", hdcScreen)
-    return {topY: topY, bottomY: bottomY}
-}
-
-; ==============================================================================
-; 判定用関数：色付きノート ＋ グレーノート対応（鍵盤の白黒グレーだけを除外）
-; ==============================================================================
-IsNoteColor(colorInt) {
-    r := (colorInt &gt;&gt; 16) &amp; 0xFF
-    g := (colorInt &gt;&gt; 8) &amp; 0xFF
-    b := colorInt &amp; 0xFF
-    
-    maxC := Max(r, g, b)
-    minC := Min(r, g, b)
-    if ((maxC - minC) &gt; 15) {
-        return true
-    }
-    
-    avg := (r + g + b) / 3
-    if ((avg &gt;= 40 &amp;&amp; avg &lt;= 68) || (avg &gt;= 95 &amp;&amp; avg &lt;= 130)) {
-        return true
-    }
-    
-    return false
-}</pre>
+#HotIf</pre>
 <div class="btn-group">
 <button onclick="copyCode()">コードをコピー</button>
 <button class="secondary" onclick="downloadAhk()">.ahk ファイルをダウンロード</button>
@@ -380,20 +137,34 @@ IsNoteColor(colorInt) {
 </div>
 
 <div class="card">
-<h2>5. Windows起動時の自動常駐（スタートアップ登録）と運用</h2>
+<h2>4. Windows起動時の自動常駐（スタートアップ登録）と運用</h2>
 <ul>
-<li><strong>スタートアップ登録手順（UAC警告なし）</strong>：保存した <code>.ahk</code> ファイルを右クリック ＞「ショートカットの作成」を実行。<code>Win + R</code> を押して <code>shell:startup</code> と入力して開き、作成したショートカットをそのフォルダへ移動します（管理者昇格処理を省いているため、PC起動時に警告ダイアログなしで自動常駐します）。</li>
+<li><strong>スタートアップ登録手順（UAC警告なし）</strong>：保存した <code>custom.ahk</code> ファイルを右クリック ＞「ショートカットの作成」を実行。<code>Win + R</code> を押して <code>shell:startup</code> と入力して開き、作成したショートカットをそのフォルダへ移動します（管理者昇格処理を省いているため、PC起動時に警告ダイアログなしで自動常駐します）。</li>
 <li><strong>状態ズレのリセット</strong>：起動時は「プリロール」と「メトロノーム」が消灯していることを確認してください。手動操作等で状態が反転した場合は、タスクトレイの緑の「H」アイコンを右クリック ＞「Reload Script」で即座にリセットできます。</li>
 </ul>
-<div class="note">※色コードの個別指定は不要です。画面レイアウトや解像度が変わった場合のみ、<code>\</code> キー（ひらがなの「ろ」／「ー」キー）で <code>KeyAreaMinX</code> と <code>KeyAreaMaxX</code> の2つの数字だけを調整してください。</div>
+<div class="note">※画面座標の取得やモニター解像度別の数値調整は不要です。どの画面レイアウト・ウィンドウ位置でもそのまま動作します。</div>
 </div>
 
 <div class="back-nav"><a href="index.html">← ガイド一覧（トップ）へ戻る</a></div>
 </div>
 
 <script>
-function copyCode(){navigator.clipboard.writeText(document.getElementById("ahk-code").innerText).then(()=>alert("スクリプトをクリップボードにコピーしました！"));}
-function downloadAhk(){const b=new Blob([document.getElementById("ahk-code").innerText],{type:"text/plain;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="custom.ahk";a.click();URL.revokeObjectURL(u);}
+function getScriptText() {
+  return document.getElementById('ahk-code').innerText;
+}
+function copyCode() {
+  navigator.clipboard.writeText(getScriptText()).then(() => {
+    alert('スクリプトをクリップボードにコピーしました。');
+  });
+}
+function downloadAhk() {
+  const blob = new Blob([getScriptText()], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'custom.ahk';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
 </script>
 </body>
 </html>
